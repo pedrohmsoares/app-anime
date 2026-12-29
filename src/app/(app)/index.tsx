@@ -31,6 +31,14 @@ export default function Home() {
           <Text style={styles.primaryText}>Minhas listas</Text>
         </Pressable>
       </Link>
+      <Link href="/appearance" asChild>
+        <Pressable
+          accessibilityRole="link"
+          style={({ pressed }) => [styles.button, pressed && { opacity: 0.7 }]}
+        >
+          <Text style={styles.buttonText}>Aparência</Text>
+        </Pressable>
+      </Link>
       <Pressable
         accessibilityRole="button"
         onPress={signOut}
