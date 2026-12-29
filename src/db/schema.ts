@@ -5,6 +5,7 @@ import {
   check,
   index,
   integer,
+  jsonb,
   pgTable,
   real,
   text,
@@ -158,5 +159,55 @@ export const customListItems = pgTable(
   (t) => [
     uniqueIndex("custom_list_items_list_media_idx").on(t.listId, t.anilistMediaId),
     index("custom_list_items_list_pos_idx").on(t.listId, t.position),
+  ],
+);
+
+// ---------------------------------------------------------------------------
+// Resenhas. Uma tabela só para resenhas de anime, saga e arco (target_type).
+// Título e capa do anime ficam copiados aqui para a lista "Minhas resenhas"
+// não precisar chamar o AniList. Se o arco ou a saga for apagado, a resenha
+// fica (com arc_id/saga_id vazio) para o texto não se perder.
+// ---------------------------------------------------------------------------
+
+export const reviews = pgTable(
+  "reviews",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: integer("user_id")
+      .notNull()
+      .references(() => users.anilistId, { onDelete: "cascade" }),
+    anilistMediaId: integer("anilist_media_id").notNull(),
+    targetType: text("target_type", { enum: ["anime", "saga", "arc"] }).notNull(),
+    sagaId: uuid("saga_id").references(() => sagas.id, { onDelete: "set null" }),
+    arcId: uuid("arc_id").references(() => arcs.id, { onDelete: "set null" }),
+    /** Nome do arco ou da saga quando a resenha foi salva (fica se o arco for apagado). */
+    targetName: text("target_name"),
+    mediaTitle: text("media_title").notNull(),
+    mediaCoverUrl: text("media_cover_url"),
+    title: text("title"),
+    body: text("body").notNull().default(""),
+    score: real("score"),
+    /** Notas por critério, opcionais: { story, characters, animation, music, pacing }. */
+    criteria: jsonb("criteria").$type<Partial<Record<string, number>>>(),
+    hasSpoilers: boolean("has_spoilers").notNull().default(false),
+    status: text("status", { enum: ["draft", "published"] }).notNull().default("draft"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+    publishedAt: timestamp("published_at", { withTimezone: true }),
+  },
+  (t) => [
+    index("reviews_user_idx").on(t.userId, t.updatedAt),
+    index("reviews_media_idx").on(t.userId, t.anilistMediaId),
+    uniqueIndex("reviews_user_anime_idx")
+      .on(t.userId, t.anilistMediaId)
+      .where(sql`${t.targetType} = 'anime'`),
+    uniqueIndex("reviews_user_arc_idx").on(t.userId, t.arcId),
+    uniqueIndex("reviews_user_saga_idx").on(t.userId, t.sagaId),
+    check("reviews_target_type_chk", sql`${t.targetType} in ('anime', 'saga', 'arc')`),
+    check("reviews_status_chk", sql`${t.status} in ('draft', 'published')`),
+    check("reviews_target_chk", sql`(${t.targetType} = 'anime' and ${t.arcId} is null and ${t.sagaId} is null)
+      or (${t.targetType} = 'arc' and ${t.sagaId} is null)
+      or (${t.targetType} = 'saga' and ${t.arcId} is null)`),
+    check("reviews_score_chk", sql`${t.score} is null or (${t.score} >= 0 and ${t.score} <= 10)`),
   ],
 );

@@ -6,6 +6,7 @@ import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { ArcsSection } from "@/features/arcs/components/ArcsSection";
+import { ReviewSection } from "@/features/reviews/components/ReviewSection";
 import { AnimeCard, AnimeCover } from "@/features/search/components/AnimeCard";
 import { displayTitle, formatLabel } from "@/features/search/api";
 import { colors, fonts } from "@/theme/tokens";
@@ -132,8 +133,7 @@ function AnimeContent({ anime }: { anime: AnimeDetails }) {
 
         {tab === "overview" ? <Overview anime={anime} /> : null}
         {tab === "arcs" ? <ArcsSection mediaId={anime.id} /> : null}
-        {/* A feature de resenhas vai montar <ReviewSection mediaId={anime.id} /> aqui. */}
-        {tab === "reviews" ? <ComingSoon text="As resenhas deste anime aparecem aqui." /> : null}
+        {tab === "reviews" ? <ReviewSection mediaId={anime.id} /> : null}
       </View>
     </ScrollView>
   );
@@ -199,15 +199,6 @@ function Stat({ label, value, highlight }: { label: string; value: string; highl
     <View style={[styles.stat, highlight && styles.statHighlight]}>
       <Text style={[styles.statLabel, highlight && { color: colors.accentText }]}>{label.toUpperCase()}</Text>
       <Text style={[styles.statValue, highlight && { color: colors.accentText }]}>{value}</Text>
-    </View>
-  );
-}
-
-function ComingSoon({ text }: { text: string }) {
-  return (
-    <View style={styles.message}>
-      <Text style={styles.messageTitle}>Em breve</Text>
-      <Text style={styles.body}>{text}</Text>
     </View>
   );
 }
