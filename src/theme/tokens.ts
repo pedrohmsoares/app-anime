@@ -1,13 +1,15 @@
-// Tokens de tema do visual "Híbrido" (cinemático + mangá).
+// Tokens de tema do visual "Híbrido" (cinemático + mangá), paleta Haki: preto e vermelho escuro.
 export const colors = {
-  background: "#0b0d18",
-  surface: "#141726",
+  background: "#0a0708",
+  surface: "#161012",
+  surface2: "#221719",
   text: "#f3efe6",
-  textMuted: "#a9adc4",
-  accent: "#ffd23f",
-  accentText: "#0b0d18",
-  ember: "#e85d3a",
-  violet: "#5a46c8",
+  textSoft: "#ece3e0",
+  textMuted: "#b3a6a6",
+  accent: "#e8b04a",
+  accentText: "#0a0708",
+  crimson: "#c8102e",
+  haki: "#5c0a12",
   danger: "#ff7a7e",
 } as const;
 

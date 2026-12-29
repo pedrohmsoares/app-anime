@@ -1,4 +1,5 @@
 import { Image } from "expo-image";
+import { Link } from "expo-router";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
 import { useSession } from "@/features/auth/session";
@@ -14,6 +15,14 @@ export default function Home() {
       {avatar ? <Image source={avatar} style={styles.avatar} accessibilityIgnoresInvertColors /> : null}
       <Text style={styles.title}>Olá, {viewer?.name ?? "otaku"}</Text>
       <Text style={styles.subtitle}>Login feito com o AniList. As telas vêm a seguir.</Text>
+      <Link href="/search" asChild>
+        <Pressable
+          accessibilityRole="link"
+          style={({ pressed }) => [styles.primary, pressed && { opacity: 0.7 }]}
+        >
+          <Text style={styles.primaryText}>Buscar animes</Text>
+        </Pressable>
+      </Link>
       <Pressable
         accessibilityRole="button"
         onPress={signOut}
@@ -54,8 +63,24 @@ const styles = StyleSheet.create({
     fontSize: 15,
     textAlign: "center",
   },
-  button: {
+  primary: {
     marginTop: 12,
+    minHeight: 48,
+    paddingHorizontal: 24,
+    justifyContent: "center",
+    backgroundColor: colors.accent,
+    borderWidth: 2,
+    borderColor: colors.background,
+    boxShadow: `3px 3px 0 ${colors.text}`,
+  },
+  primaryText: {
+    color: colors.accentText,
+    fontFamily: fonts.display,
+    fontSize: 18,
+    textTransform: "uppercase",
+  },
+  button: {
+    marginTop: 4,
     minHeight: 48,
     paddingHorizontal: 24,
     justifyContent: "center",
