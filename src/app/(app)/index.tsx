@@ -31,6 +31,14 @@ export default function Home() {
           <Text style={styles.primaryText}>Minhas listas</Text>
         </Pressable>
       </Link>
+      <Link href="/custom-lists" asChild>
+        <Pressable
+          accessibilityRole="link"
+          style={({ pressed }) => [styles.primary, { marginTop: 0 }, pressed && { opacity: 0.7 }]}
+        >
+          <Text style={styles.primaryText}>Listas personalizadas</Text>
+        </Pressable>
+      </Link>
       <Link href="/appearance" asChild>
         <Pressable
           accessibilityRole="link"

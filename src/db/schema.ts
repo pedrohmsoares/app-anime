@@ -115,3 +115,48 @@ export const arcEntries = pgTable(
     check("arc_entries_score_chk", sql`${t.score} is null or (${t.score} >= 0 and ${t.score} <= 10)`),
   ],
 );
+
+// ---------------------------------------------------------------------------
+// Listas personalizadas (ex.: Top 10, Quero ver). Cada item guarda uma cópia
+// leve do anime (título, capa, cor) para a lista abrir sem chamar o AniList.
+// ---------------------------------------------------------------------------
+
+export const customLists = pgTable(
+  "custom_lists",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    ownerId: integer("owner_id")
+      .notNull()
+      .references(() => users.anilistId, { onDelete: "cascade" }),
+    name: text("name").notNull(),
+    description: text("description"),
+    /** Ranqueada: a ordem importa e cada item mostra a posição (#1, #2...). */
+    isRanked: boolean("is_ranked").notNull().default(false),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("custom_lists_owner_idx").on(t.ownerId)],
+);
+
+export const customListItems = pgTable(
+  "custom_list_items",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    listId: uuid("list_id")
+      .notNull()
+      .references(() => customLists.id, { onDelete: "cascade" }),
+    anilistMediaId: integer("anilist_media_id").notNull(),
+    position: integer("position").notNull(),
+    note: text("note"),
+    title: text("title").notNull(),
+    coverUrl: text("cover_url"),
+    coverColor: text("cover_color"),
+    format: text("format"),
+    seasonYear: integer("season_year"),
+    addedAt: timestamp("added_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    uniqueIndex("custom_list_items_list_media_idx").on(t.listId, t.anilistMediaId),
+    index("custom_list_items_list_pos_idx").on(t.listId, t.position),
+  ],
+);
