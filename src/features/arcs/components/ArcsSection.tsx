@@ -3,6 +3,7 @@ import { router } from "expo-router";
 import { useState } from "react";
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from "react-native";
 
+import { ReviewSection } from "@/features/reviews/components/ReviewSection";
 import { colors, fonts } from "@/theme/tokens";
 
 import {
@@ -79,7 +80,7 @@ export function ArcsSection({ mediaId }: { mediaId: number }) {
           <Text style={styles.detailTitle}>{selected.name}</Text>
           <Text style={styles.muted}>{segmentsLabel(selected, map, media)}</Text>
           {selected.synopsis ? <Text style={styles.body}>{selected.synopsis}</Text> : null}
-          {/* A feature de resenhas vai montar a resenha do arco aqui (target_type "arc"). */}
+          <ReviewSection mediaId={map.mediaId} target={{ type: "arc", id: selected.id, name: selected.name }} />
         </View>
       ) : null}
 
