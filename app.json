@@ -39,6 +39,12 @@
     "experiments": {
       "typedRoutes": true,
       "reactCompiler": true
-    }
+    },
+    "extra": {
+      "eas": {
+        "projectId": "82ff8c5c-f012-4074-9312-ce2dc4eae0b0"
+      }
+    },
+    "owner": "pedro_soares"
   }
 }
