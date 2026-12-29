@@ -5,6 +5,7 @@ import { useState } from "react";
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { ArcsSection } from "@/features/arcs/components/ArcsSection";
 import { AnimeCard, AnimeCover } from "@/features/search/components/AnimeCard";
 import { displayTitle, formatLabel } from "@/features/search/api";
 import { colors, fonts } from "@/theme/tokens";
@@ -130,7 +131,7 @@ function AnimeContent({ anime }: { anime: AnimeDetails }) {
         </View>
 
         {tab === "overview" ? <Overview anime={anime} /> : null}
-        {tab === "arcs" ? <ComingSoon text="As sagas e os arcos deste anime aparecem aqui." /> : null}
+        {tab === "arcs" ? <ArcsSection mediaId={anime.id} /> : null}
         {/* A feature de resenhas vai montar <ReviewSection mediaId={anime.id} /> aqui. */}
         {tab === "reviews" ? <ComingSoon text="As resenhas deste anime aparecem aqui." /> : null}
       </View>
