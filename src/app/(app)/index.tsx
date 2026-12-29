@@ -23,14 +23,6 @@ export default function Home() {
           <Text style={styles.primaryText}>Buscar animes</Text>
         </Pressable>
       </Link>
-      <Link href="/lists" asChild>
-        <Pressable
-          accessibilityRole="link"
-          style={({ pressed }) => [styles.primary, { marginTop: 0 }, pressed && { opacity: 0.7 }]}
-        >
-          <Text style={styles.primaryText}>Minhas listas</Text>
-        </Pressable>
-      </Link>
       <Pressable
         accessibilityRole="button"
         onPress={signOut}
