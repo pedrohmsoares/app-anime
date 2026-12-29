@@ -1,8 +1,10 @@
 // Tela de login no visual Híbrido: fundo cinemático + detalhes de mangá.
+import { Image } from "expo-image";
 import { useState } from "react";
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
+import { APP_NAME } from "@/constants/app";
 import { colors, fonts } from "@/theme/tokens";
 
 import { useSession } from "../session";
@@ -30,23 +32,27 @@ export function LoginScreen() {
       {/* Fundo: brilhos de cor + linhas de velocidade, como na capa do Início. */}
       <View pointerEvents="none" style={[StyleSheet.absoluteFill, styles.wall]} />
       <View pointerEvents="none" style={[StyleSheet.absoluteFill, styles.speed]} />
-      <Text aria-hidden style={styles.kanji}>
-        アニメ
-      </Text>
 
       <SafeAreaView style={styles.safe}>
         <View style={styles.brand}>
-          <Text style={styles.logo}>ARCO</Text>
-          <Text style={styles.logoJp}>アニメ記録</Text>
+          <Image
+            source={require("@/assets/images/logo-mark.png")}
+            style={styles.brandMark}
+            contentFit="contain"
+            accessible={false}
+          />
+          <Text style={styles.brandJp}>アニメ記録</Text>
         </View>
 
         <View style={styles.hero}>
-          <Text style={styles.tag}>Seu diário de anime</Text>
-          <Text style={styles.title} accessibilityRole="header">
-            Cada arco,{"\n"}cada episódio.
-          </Text>
-          <Text style={styles.lead}>
-            Entre com sua conta do AniList. Suas listas e seu progresso vêm junto.
+          <Image
+            source={require("@/assets/images/logo-mark.png")}
+            style={styles.mark}
+            contentFit="contain"
+            accessible={false}
+          />
+          <Text style={styles.logo} accessibilityRole="header">
+            {APP_NAME.toUpperCase()}
           </Text>
         </View>
 
@@ -81,54 +87,32 @@ const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.background, overflow: "hidden" },
   wall: {
     backgroundImage: [
-      "radial-gradient(80% 60% at 85% 15%, rgba(232,93,58,0.85), transparent 70%)",
-      "radial-gradient(70% 60% at 10% 100%, rgba(90,70,200,0.6), transparent 70%)",
-      "linear-gradient(160deg, #1a1030, #2a1526 55%, #0b0d18)",
+      "radial-gradient(80% 60% at 85% 15%, rgba(200,16,46,0.85), transparent 70%)",
+      "radial-gradient(70% 60% at 10% 100%, rgba(92,10,18,0.6), transparent 70%)",
+      "linear-gradient(160deg, #120607, #2a080c 55%, #0a0708)",
     ].join(", "),
   },
   speed: {
     backgroundImage:
       "repeating-linear-gradient(115deg, rgba(255,255,255,0.06) 0px, rgba(255,255,255,0.06) 2px, transparent 2px, transparent 22px)",
   },
-  kanji: {
-    position: "absolute",
-    right: -20,
-    width: 520,
-    textAlign: "right",
-    top: 120,
-    fontSize: 140,
-    lineHeight: 150,
-    fontWeight: "700",
-    color: "rgba(255,255,255,0.08)",
-  },
   safe: { flex: 1, paddingHorizontal: 24, paddingVertical: 16, maxWidth: 520, width: "100%", alignSelf: "center" },
-  brand: { flexDirection: "row", alignItems: "baseline", gap: 8 },
-  logo: { fontFamily: fonts.display, fontSize: 26, letterSpacing: 1, color: colors.text },
-  logoJp: { fontSize: 12, fontWeight: "700", color: colors.accent },
-  hero: { flex: 1, justifyContent: "center", gap: 12 },
-  tag: {
-    alignSelf: "flex-start",
-    fontFamily: fonts.bodyBold,
-    fontSize: 11,
-    letterSpacing: 1.5,
-    textTransform: "uppercase",
-    backgroundColor: colors.accent,
-    color: colors.accentText,
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-    transform: [{ rotate: "-2deg" }],
-  },
-  title: {
+  brand: { flexDirection: "row", alignItems: "center", gap: 8 },
+  brandMark: { width: 40, height: 40 },
+  brandJp: { fontSize: 14, fontWeight: "700", color: colors.accent },
+  hero: { flex: 1, alignItems: "center", justifyContent: "center", gap: 16 },
+  mark: { width: 220, height: 220 },
+  logo: {
     fontFamily: fonts.display,
-    fontSize: 56,
-    lineHeight: 56,
-    textTransform: "uppercase",
+    fontSize: 48,
+    lineHeight: 52,
+    letterSpacing: 2,
     color: colors.text,
-    textShadowColor: "rgba(11,13,24,0.55)",
+    textAlign: "center",
+    textShadowColor: "rgba(10,7,8,0.55)",
     textShadowOffset: { width: 3, height: 3 },
     textShadowRadius: 0,
   },
-  lead: { fontFamily: fonts.body, fontSize: 16, lineHeight: 23, color: "#e6e1f0", maxWidth: 360 },
   actions: { gap: 12, paddingBottom: 8 },
   button: {
     minHeight: 52,

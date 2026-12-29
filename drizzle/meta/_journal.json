@@ -8,6 +8,13 @@
       "when": 1798575001309,
       "tag": "0000_normal_colossus",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1798584555507,
+      "tag": "0001_arcs",
+      "breakpoints": true
     }
   ]
 }

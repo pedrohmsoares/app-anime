@@ -1,4 +1,4 @@
-# App Anime
+# Gear Tracker
 
 Tracker pessoal de animes (web e Android), com AniList como fonte de listas e
 sagas/arcos com nota própria. Plano completo: https://claude.ai/artifact/P5g6TriFMry64ofdLKELFN
