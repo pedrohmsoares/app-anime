@@ -52,7 +52,8 @@ export function AnimeCard({ anime }: { anime: AnimeSummary }) {
       <Pressable
         accessibilityRole="link"
         accessibilityLabel={meta ? `${title}, ${meta}` : title}
-        style={({ pressed }) => [styles.card, pressed && { opacity: 0.75 }]}
+        // Com Link asChild na web, estilo em função é perdido: usa estilo fixo.
+        style={styles.card}
       >
         <View>
           <AnimeCover uri={anime.coverImage?.large ?? anime.coverImage?.medium} title={title} color={anime.coverImage?.color} />
