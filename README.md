@@ -1,56 +1,50 @@
-# Welcome to your Expo app 👋
+# App Anime
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+Tracker pessoal de animes (web e Android), com AniList como fonte de listas e
+sagas/arcos com nota própria. Plano completo: https://claude.ai/artifact/P5g6TriFMry64ofdLKELFN
 
-## Get started
+## Stack
 
-1. Install dependencies
+- Expo SDK 58 + Expo Router + TypeScript (web e Android com o mesmo código)
+- Neon (Postgres) com Drizzle ORM
+- Vercel para o site e a API (rotas `+api.ts` do Expo Router)
+- EAS Build para gerar o APK do Android
 
-   ```bash
-   npm install
-   ```
+## Rodar no computador
 
-2. Start the app
-
-   ```bash
-   npx expo start
-   ```
-
-In the output, you'll find options to open the app in a
-
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **src/app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
-
-```bash
-npm run reset-project
+```powershell
+npm install
+npx expo start
 ```
 
-This command will move the starter code to the **example** directory and create a blank **src/app** directory where you can start developing.
+- Aperte `w` para abrir no navegador.
+- No Android, instale o app **Expo Go** (Play Store) e leia o QR code que aparece no terminal.
+  O celular e o computador precisam estar na mesma rede Wi-Fi.
 
-### Other setup steps
+Teste da API: abra http://localhost:8081/api/health
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+## Estrutura
 
-## Learn more
+```
+src/
+  app/            telas e rotas (cada arquivo é uma tela; *+api.ts é rota de API)
+    api/          rotas de API (rodam no servidor / Vercel)
+  features/       código de cada feature: auth, lists, search, arcs
+  components/     componentes de interface reaproveitáveis
+  lib/anilist/    cliente GraphQL do AniList
+  db/             esquema e cliente do banco (Drizzle + Neon), só no servidor
+  theme/          tokens de tema (cores, espaçamento, fontes)
+api/index.ts      entrada do servidor na Vercel
+vercel.json       configuração de deploy da Vercel
+drizzle.config.ts configuração das migrações do banco
+```
 
-To learn more about developing your project with Expo, look at the following resources:
+## Variáveis de ambiente
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+Copie `.env.example` para `.env` e preencha. O `.env` nunca vai para o GitHub.
+Na Vercel, as mesmas variáveis vão em Project Settings > Environment Variables.
 
-## Join the community
+## Scripts
 
-Join our community of developers creating universal apps.
-
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+- `npm run typecheck`: confere os tipos do TypeScript
+- `npm run db:generate` / `npm run db:migrate`: gera e aplica migrações no Neon
