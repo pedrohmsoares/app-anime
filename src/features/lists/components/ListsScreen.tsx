@@ -1,4 +1,3 @@
-import { router } from "expo-router";
 import { useCallback, useMemo, useState } from "react";
 import {
   ActivityIndicator,
@@ -14,6 +13,8 @@ import {
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
+import { useArcOverview } from "@/features/arcs/useArcOverview";
+import { ContinueBanner } from "@/features/home/ContinueBanner";
 import { colors, fonts } from "@/theme/tokens";
 
 import { entryTitle, type EntryPatch, type ListEntry } from "../api";
@@ -26,6 +27,14 @@ import { Toast } from "./Toast";
 const H_PADDING = 18;
 const GAP = 12;
 
+const KANJI: Record<TabStatus, string> = {
+  CURRENT: "視聴中",
+  PLANNING: "予定",
+  COMPLETED: "完了",
+  PAUSED: "保留",
+  DROPPED: "中止",
+};
+
 const EMPTY_TEXT: Record<TabStatus, string> = {
   CURRENT: "Nada em andamento. Comece algo de Planejando.",
   PLANNING: "Nenhum anime planejado ainda.",
@@ -34,7 +43,8 @@ const EMPTY_TEXT: Record<TabStatus, string> = {
   DROPPED: "Nada abandonado.",
 };
 
-export function ListsScreen() {
+/** home: a Início, com o banner "Continuar assistindo" no lugar do título. */
+export function ListsScreen({ home = false }: { home?: boolean }) {
   const { entries, scoreFormat, syncedAt, loading, error, notice, refresh, update } = useLists();
   const [tab, setTab] = useState<TabStatus>("CURRENT");
   const [openId, setOpenId] = useState<number | null>(null);
@@ -42,6 +52,25 @@ export function ListsScreen() {
   const [pulling, setPulling] = useState(false);
   const { width } = useWindowDimensions();
   const columns = width >= 1100 ? 3 : width >= 720 ? 2 : 1;
+  const wide = width >= 768;
+
+  // Início: o anime de Assistindo que você mexeu por último e o mapa de arcos dele.
+  const hero = useMemo(
+    () =>
+      home
+        ? (entries
+            .filter((e) => e.status === "CURRENT" || e.status === "REPEATING")
+            .sort((a, b) => b.updatedAt - a.updatedAt)[0] ?? null)
+        : null,
+    [home, entries],
+  );
+  const live = useMemo(() => {
+    if (!home || !entries.length) return undefined;
+    const out: Record<number, number> = {};
+    for (const e of entries) out[e.mediaId] = e.progress;
+    return out;
+  }, [home, entries]);
+  const arcs = useArcOverview(home ? live : undefined, home);
 
   const counts = useMemo(() => {
     const c: Record<TabStatus, number> = { CURRENT: 0, PLANNING: 0, COMPLETED: 0, PAUSED: 0, DROPPED: 0 };
@@ -108,33 +137,39 @@ export function ListsScreen() {
         refreshControl={<RefreshControl refreshing={pulling} onRefresh={onPull} tintColor={colors.accent} colors={[colors.crimson]} />}
         ListHeaderComponent={
           <View style={styles.header}>
-            <View style={styles.titleRow}>
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel="Voltar"
-                onPress={() => (router.canGoBack() ? router.back() : router.replace("/"))}
-                style={({ pressed }) => [styles.iconBtn, pressed && { opacity: 0.7 }]}
-              >
-                <Text style={styles.backText}>‹</Text>
-              </Pressable>
-              <View style={{ flex: 1, gap: 6 }}>
-                <Text style={styles.title} accessibilityRole="header">
-                  Minhas listas
-                </Text>
-                <Text style={styles.sync}>
-                  {loading ? "Sincronizando com o AniList…" : `Sincronizado com o AniList · ${syncedAgo(syncedAt)}`}
-                </Text>
+            {home ? (
+              <>
+                {!wide ? (
+                  <View style={styles.brandRow}>
+                    <Text style={styles.brand}>
+                      GEAR <Text style={{ color: colors.crimson }}>TRACKER</Text>
+                    </Text>
+                    <Text style={styles.brandJp}>アニメ記録</Text>
+                  </View>
+                ) : null}
+                {hero ? <ContinueBanner entry={hero} summary={arcs.forMedia(hero.mediaId)} wide={wide} onPlus={onPlus} /> : null}
+              </>
+            ) : (
+              <View style={styles.titleRow}>
+                <View style={{ flex: 1, gap: 6 }}>
+                  <Text style={styles.title} accessibilityRole="header">
+                    Minhas listas
+                  </Text>
+                  <Text style={styles.sync}>
+                    {loading ? "Sincronizando com o AniList…" : `Sincronizado com o AniList · ${syncedAgo(syncedAt)}`}
+                  </Text>
+                </View>
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel="Atualizar listas"
+                  disabled={loading}
+                  onPress={() => void refresh()}
+                  style={({ pressed }) => [styles.iconBtn, styles.refresh, (pressed || loading) && { opacity: 0.6 }]}
+                >
+                  {loading ? <ActivityIndicator color={colors.text} /> : <Text style={styles.refreshText}>↻</Text>}
+                </Pressable>
               </View>
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel="Atualizar listas"
-                disabled={loading}
-                onPress={() => void refresh()}
-                style={({ pressed }) => [styles.iconBtn, styles.refresh, (pressed || loading) && { opacity: 0.6 }]}
-              >
-                {loading ? <ActivityIndicator color={colors.text} /> : <Text style={styles.refreshText}>↻</Text>}
-              </Pressable>
-            </View>
+            )}
 
             <ScrollView
               horizontal
@@ -153,8 +188,11 @@ export function ListsScreen() {
                     onPress={() => setTab(t.status)}
                     style={({ pressed }) => [styles.chip, on && styles.chipOn, pressed && { opacity: 0.8 }]}
                   >
-                    <Text style={[styles.chipText, on && { color: colors.accentText }]}>{t.label}</Text>
-                    <Text style={[styles.chipCount, on && { color: colors.accentText }]}>{counts[t.status]}</Text>
+                    <Text style={[styles.chipKanji, on && { color: colors.accentText }]}>{KANJI[t.status]}</Text>
+                    <View style={styles.chipRow}>
+                      <Text style={[styles.chipText, on && { color: colors.accentText }]}>{t.label}</Text>
+                      <Text style={[styles.chipCount, on && { color: colors.accentText }]}>{counts[t.status]}</Text>
+                    </View>
                   </Pressable>
                 );
               })}
@@ -247,7 +285,10 @@ const styles = StyleSheet.create({
     paddingHorizontal: H_PADDING,
     paddingBottom: 96,
   },
-  header: { paddingTop: 18, paddingBottom: 16, gap: 14 },
+  header: { paddingTop: 22, paddingBottom: 16, gap: 22 },
+  brandRow: { flexDirection: "row", alignItems: "baseline", gap: 8, marginBottom: -6 },
+  brand: { color: colors.text, fontFamily: fonts.display, fontSize: 24, letterSpacing: 1 },
+  brandJp: { color: colors.accent, fontFamily: fonts.bodyBold, fontSize: 12 },
   titleRow: { flexDirection: "row", alignItems: "flex-start", gap: 10 },
   iconBtn: {
     width: 44,
@@ -256,7 +297,6 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  backText: { color: colors.text, fontSize: 34, lineHeight: 36, marginTop: -4 },
   refresh: { borderWidth: 2, borderColor: colors.text, backgroundColor: colors.surface },
   refreshText: { color: colors.text, fontSize: 22, lineHeight: 24 },
   title: {
@@ -268,20 +308,21 @@ const styles = StyleSheet.create({
   },
   sync: { color: colors.textMuted, fontFamily: fonts.body, fontSize: 12 },
   chipsScroll: { marginHorizontal: -H_PADDING, flexGrow: 0 },
-  chips: { gap: 8, paddingHorizontal: H_PADDING, paddingVertical: 2 },
+  chips: { gap: 10, paddingHorizontal: H_PADDING, paddingTop: 2, paddingBottom: 6 },
   chip: {
-    height: 40,
+    minHeight: 50,
     paddingHorizontal: 14,
-    borderRadius: 999,
+    paddingVertical: 5,
+    justifyContent: "center",
     borderWidth: 2,
-    borderColor: "rgba(243,239,230,0.45)",
+    borderColor: colors.text,
     backgroundColor: colors.surface,
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 6,
+    transform: [{ skewX: "-6deg" }],
   },
-  chipOn: { backgroundColor: colors.accent, borderColor: colors.accent },
-  chipText: { color: colors.text, fontFamily: fonts.bodySemiBold, fontSize: 14 },
+  chipOn: { backgroundColor: colors.accent, borderColor: colors.background, boxShadow: `4px 4px 0 ${colors.text}` },
+  chipKanji: { color: colors.textSoft, fontFamily: fonts.bodyBold, fontSize: 10 },
+  chipRow: { flexDirection: "row", alignItems: "baseline", gap: 8 },
+  chipText: { color: colors.text, fontFamily: fonts.display, fontSize: 17, textTransform: "uppercase" },
   chipCount: { color: colors.textSoft, fontFamily: fonts.bodyBold, fontSize: 12 },
   warn: { color: colors.danger, fontFamily: fonts.body, fontSize: 12 },
   message: { paddingVertical: 32, alignItems: "center", gap: 10 },

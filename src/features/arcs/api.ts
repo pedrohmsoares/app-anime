@@ -112,3 +112,19 @@ export async function fetchMediaProgress(token: string, userId: number, ids: num
   for (const e of data.lists.mediaList) progress[e.mediaId] = e.progress ?? 0;
   return { media, progress };
 }
+
+/** Todos os mapas do usuário (Início e tela Arcos). */
+export function fetchAllArcMaps(token: string) {
+  return call<{ maps: { map: ArcMap; scores: ArcScores }[] }>(token, "/api/arcs");
+}
+
+/** Igual a fetchMediaProgress, em lotes de 50 (limite de uma página do AniList). */
+export async function fetchMediaProgressAll(token: string, userId: number, ids: number[]): Promise<MediaProgress> {
+  const out: MediaProgress = { media: {}, progress: {} };
+  for (let i = 0; i < ids.length; i += 50) {
+    const part = await fetchMediaProgress(token, userId, ids.slice(i, i + 50));
+    Object.assign(out.media, part.media);
+    Object.assign(out.progress, part.progress);
+  }
+  return out;
+}

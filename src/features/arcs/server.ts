@@ -43,6 +43,13 @@ export async function loadMapForMedia(userId: number, mediaId: number): Promise<
   return loadMap(db, userId, row);
 }
 
+/** Todos os mapas de arcos do usuário, com as notas. Usado na Início e na tela Arcos. */
+export async function listMaps(userId: number): Promise<{ map: ArcMap; scores: ArcScores }[]> {
+  const db = getDb();
+  const rows = await db.select().from(arcMaps).where(eq(arcMaps.ownerId, userId));
+  return Promise.all(rows.map((row) => loadMap(db, userId, row)));
+}
+
 async function loadMap(db: Db, userId: number, row: typeof arcMaps.$inferSelect) {
   const [sagaRows, arcRows] = await Promise.all([
     db.select().from(sagas).where(eq(sagas.arcMapId, row.id)).orderBy(sagas.position),

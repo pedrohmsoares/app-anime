@@ -1,4 +1,4 @@
-import { router } from "expo-router";
+import { router, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
 import {
   ActivityIndicator,
@@ -21,7 +21,14 @@ const H_PADDING = 18;
 const GAP = 12;
 
 export function SearchScreen() {
-  const [query, setQuery] = useState("");
+  // ?q= vem da busca da barra do topo.
+  const { q } = useLocalSearchParams<{ q?: string }>();
+  const [query, setQuery] = useState(q ?? "");
+  const [lastQ, setLastQ] = useState(q);
+  if (q !== lastQ) {
+    setLastQ(q);
+    if (q != null) setQuery(q);
+  }
   const [focused, setFocused] = useState(false);
   const { mode, results, isLoading, error, retry } = useAnimeSearch(query);
   const { width } = useWindowDimensions();

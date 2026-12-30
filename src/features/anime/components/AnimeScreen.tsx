@@ -22,7 +22,7 @@ const TABS: { id: Tab; label: string }[] = [
   { id: "reviews", label: "Resenhas" },
 ];
 
-export function AnimeScreen({ id }: { id: number }) {
+export function AnimeScreen({ id, initialTab }: { id: number; initialTab?: string }) {
   const { anime, error, retry } = useAnime(id);
 
   if (!anime) {
@@ -44,7 +44,7 @@ export function AnimeScreen({ id }: { id: number }) {
     );
   }
 
-  return <AnimeContent anime={anime} />;
+  return <AnimeContent anime={anime} initialTab={TABS.some((t) => t.id === initialTab) ? (initialTab as Tab) : "overview"} />;
 }
 
 function goBack() {
@@ -52,9 +52,9 @@ function goBack() {
   else router.replace("/search");
 }
 
-function AnimeContent({ anime }: { anime: AnimeDetails }) {
+function AnimeContent({ anime, initialTab }: { anime: AnimeDetails; initialTab: Tab }) {
   const insets = useSafeAreaInsets();
-  const [tab, setTab] = useState<Tab>("overview");
+  const [tab, setTab] = useState<Tab>(initialTab);
   const title = displayTitle(anime.title);
   const accent = anime.coverImage?.color ?? colors.crimson;
   const studio = anime.studios?.nodes[0]?.name;
